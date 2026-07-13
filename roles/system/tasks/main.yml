@@ -1,0 +1,67 @@
+---
+# --- Display sleep (pmset) ---------------------------------------------------
+# pmset has no Ansible module, so read the live settings once and only write
+# when a value differs. `pmset -g custom` prints a "Battery Power:" section
+# followed by an "AC Power:" section, each listing `displaysleep <minutes>`.
+# Writing requires sudo (run with --ask-become-pass).
+
+- name: Read current power management settings
+  ansible.builtin.command: pmset -g custom
+  register: system_pmset
+  changed_when: false
+
+- name: Set display sleep on battery
+  ansible.builtin.command: "pmset -b displaysleep {{ system_display_sleep.battery }}"
+  become: true
+  changed_when: true
+  when: >-
+    (system_pmset.stdout.split('AC Power:')[0]
+     | regex_search('displaysleep\s+\d+') | regex_search('\d+') | int)
+    != system_display_sleep.battery
+
+- name: Set display sleep on power adapter
+  ansible.builtin.command: "pmset -c displaysleep {{ system_display_sleep.charger }}"
+  become: true
+  changed_when: true
+  when: >-
+    (system_pmset.stdout.split('AC Power:')[1]
+     | regex_search('displaysleep\s+\d+') | regex_search('\d+') | int)
+    != system_display_sleep.charger
+
+# --- Screen saver ------------------------------------------------------------
+# idleTime lives in the per-host (ByHost) domain; the password keys do not.
+
+- name: Set screen saver idle time
+  community.general.osx_defaults:
+    domain: com.apple.screensaver
+    host: currentHost
+    key: idleTime
+    type: int
+    value: "{{ system_screensaver_idle_time }}"
+  notify: Apply macOS preference changes
+
+- name: Require a password after the screen saver
+  community.general.osx_defaults:
+    domain: com.apple.screensaver
+    key: askForPassword
+    type: int
+    value: "{{ system_screensaver_ask_for_password }}"
+  notify: Apply macOS preference changes
+
+- name: Set the password-after-screen-saver delay
+  community.general.osx_defaults:
+    domain: com.apple.screensaver
+    key: askForPasswordDelay
+    type: int
+    value: "{{ system_screensaver_ask_for_password_delay }}"
+  notify: Apply macOS preference changes
+
+# --- Dock --------------------------------------------------------------------
+
+- name: Auto-hide the Dock
+  community.general.osx_defaults:
+    domain: com.apple.dock
+    key: autohide
+    type: bool
+    value: "{{ system_dock_autohide }}"
+  notify: Restart Dock

@@ -1,0 +1,16 @@
+---
+# macOS system preferences (energy, screen saver, dock).
+
+# Display sleep timeout in minutes per power source, applied via `pmset`.
+# Requires sudo, so run the playbook with --ask-become-pass.
+system_display_sleep:
+  battery: 10   # on battery (pmset -b)
+  charger: 90   # on power adapter (pmset -c)
+
+# Screen saver behaviour, applied via `defaults`.
+system_screensaver_idle_time: 120             # start after N seconds idle (2 min)
+system_screensaver_ask_for_password: 1        # require a password afterwards
+system_screensaver_ask_for_password_delay: 0  # 0 = immediately
+
+# Dock.
+system_dock_autohide: true   # hide the Dock until the cursor reaches the edge
