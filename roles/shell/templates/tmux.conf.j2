@@ -68,7 +68,7 @@ set -g status-left "#[bg=$accent,fg=$bg,bold] #S #[bg=$bg,fg=$bg] "
 
 # Right: live system stats (CPU / MEM / GPU / DISK) via helper script.
 set -g status-right-length 80
-set -g status-right "#({{ ansible_facts['user_dir'] }}/.config/tmux/sysstat.sh) "
+set -g status-right "#({{ ansible_facts['user_dir'] }}/.config/tmux/sysstat.sh #{client_width}) "
 
 # Windows: current one highlighted, others muted.
 set -g window-status-separator ""
