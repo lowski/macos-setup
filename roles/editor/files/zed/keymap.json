@@ -14,9 +14,11 @@
       "cmd-[": "pane::GoBack",
       "cmd-]": "pane::GoForward",
       "cmd-e": "pane::RevealInProjectPanel",
-      "alt-w": "editor::WrapSelectionsInTag"
+      "alt-w": "editor::WrapSelectionsInTag",
+      "cmd-r m": "language_selector::Toggle"
     },
     "unbind": {
+      "cmd-k m": "language_selector::Toggle",
       "cmd-backspace": "editor::DeleteToBeginningOfLine",
       "cmd-shift-k": "editor::DeleteLine",
       "cmd-[": "editor::Outdent",

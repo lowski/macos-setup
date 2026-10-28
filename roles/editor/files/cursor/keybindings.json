@@ -85,6 +85,16 @@
         "command": "git.openFile"
     },
     {
+        "key": "cmd+r m",
+        "command": "workbench.action.editor.changeLanguageMode",
+        "when": "!notebookEditorFocused"
+    },
+    {
+        "key": "cmd+k m",
+        "command": "-workbench.action.editor.changeLanguageMode",
+        "when": "!notebookEditorFocused"
+    },
+    {
         "key": "alt+q",
         "command": "editor.emmet.action.removeTag"
     },
