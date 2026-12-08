@@ -4,9 +4,15 @@ editor_casks:
   - cursor
   - zed
 
-# Claude Code installs via its official script (self-updating); the native
-# installer drops the CLI here.
-editor_claude_bin: "{{ ansible_facts['user_dir'] }}/.local/bin/claude"
+# AI coding CLIs installed via their official scripts rather than casks: they
+# self-update, so the playbook only needs to install each when absent.
+editor_cli_installers:
+  - name: Claude Code
+    url: https://claude.ai/install.sh
+    bin: "{{ ansible_facts['user_dir'] }}/.local/bin/claude"
+  - name: Antigravity CLI
+    url: https://antigravity.google/cli/install.sh
+    bin: "{{ ansible_facts['user_dir'] }}/.local/bin/agy"
 
 # Where Cursor keeps user config, and the CLI shipped inside the app bundle
 # (the cask also links a `cursor` binary, but the bundled path is deterministic).

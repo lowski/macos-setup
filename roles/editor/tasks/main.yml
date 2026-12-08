@@ -16,13 +16,17 @@
           Delete the conflicting app bundle (e.g. rm -rf /Applications/Cursor.app)
           and re-run the playbook. Original error: {{ ansible_failed_result.msg }}
 
-# --- Claude Code -------------------------------------------------------------
-# Installed via the official script rather than a cask: it self-updates, so the
-# playbook only needs to install it when absent. `creates` keeps this idempotent.
-- name: Install Claude Code via the official installer
+# --- AI coding CLIs ----------------------------------------------------------
+# Installed via their official scripts rather than casks: they self-update, so
+# the playbook only needs to install each when absent. `creates` keeps this
+# idempotent.
+- name: Install AI coding CLIs via their official installers
   ansible.builtin.shell:
-    cmd: curl -fsSL https://claude.ai/install.sh | bash
-    creates: "{{ editor_claude_bin }}"
+    cmd: "curl -fsSL {{ item.url }} | bash"
+    creates: "{{ item.bin }}"
+  loop: "{{ editor_cli_installers }}"
+  loop_control:
+    label: "{{ item.name }}"
 
 # --- Cursor config (repo -> machine) -----------------------------------------
 # Cursor is a VS Code fork; user config lives in the "User" support dir.
