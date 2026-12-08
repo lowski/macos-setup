@@ -90,6 +90,37 @@
     dest: "{{ ansible_facts['user_dir'] }}/.config/tmux/sysstat.sh"
     mode: "0755"
 
+# sysstat.sh reads CPU/MEM/GPU through a tiny compiled probe, because the
+# only CLI sources (`top -l1`, `ioreg`) cost ~1 s of CPU per status refresh.
+# The source is deployed next to the binary so a change to it triggers a rebuild.
+- name: Deploy tmux status-bar probe source
+  ansible.builtin.copy:
+    src: tmux/sysstat-probe.c
+    dest: "{{ ansible_facts['user_dir'] }}/.config/tmux/sysstat-probe.c"
+    mode: "0644"
+  register: shell_sysstat_probe_src
+
+- name: Check whether the tmux status-bar probe is built
+  ansible.builtin.stat:
+    path: "{{ ansible_facts['user_dir'] }}/.config/tmux/sysstat-probe"
+  register: shell_sysstat_probe_bin
+
+- name: Build tmux status-bar probe
+  ansible.builtin.command:
+    argv:
+      - cc
+      - -O2
+      - -Wall
+      - -Wextra
+      - -o
+      - "{{ ansible_facts['user_dir'] }}/.config/tmux/sysstat-probe"
+      - "{{ ansible_facts['user_dir'] }}/.config/tmux/sysstat-probe.c"
+      - -framework
+      - IOKit
+      - -framework
+      - CoreFoundation
+  when: shell_sysstat_probe_src.changed or not shell_sysstat_probe_bin.stat.exists
+
 # --- Default login shell (factory default is zsh; off by default) -----------
 
 - name: Register fish as an allowed login shell
