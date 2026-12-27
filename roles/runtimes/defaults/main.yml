@@ -1,15 +1,17 @@
 ---
-# Language runtimes and toolchains, installed via Homebrew.
+# Language runtimes and toolchains, installed via Homebrew or mise.
 
 # Pick which languages you want runtimes for. Each entry must be a key in
-# `runtimes_packages` below. Edit this list to add/remove languages.
+# `runtimes_packages` or `runtimes_mise_tools` below. Edit this list to
+# add/remove languages.
 runtimes_languages:
   - javascript
   - go
+  - ruby
+  - flutter
 
 # Map of language -> Homebrew formulae that provide its runtime/toolchain.
-# Add a language here (and reference it in `runtimes_languages`) to install it.
-# NOTE: Ruby is deliberately NOT here — it's handled below via mise, never brew.
+# A language may appear here, in `runtimes_mise_tools`, or both.
 runtimes_packages:
   javascript:
     - bun     # runtime, bundler, test runner, and package manager
@@ -20,18 +22,32 @@ runtimes_packages:
     - go
   rust:
     - rustup
+  flutter:
+    - cocoapods   # iOS/macOS plugin dependencies
 
-# --- Ruby --------------------------------------------------------------------
-# Ruby is installed via mise (a version manager), NOT Homebrew. brew upgrades
-# Ruby and its C libraries out from under your compiled gems, which is the
-# classic source of "ffi/nokogiri/pg native extension" breakage.
+# Map of language -> mise tool specs, for runtimes managed via mise rather than
+# Homebrew. Versions track "latest" (latest stable) and are merged into
+# ~/.config/mise/config.toml via `mise use --global` so user edits survive
+# re-runs.
 #
-# We use mise's PRECOMPILED Ruby binaries (ruby.compile = false). Those ship a
-# self-contained Ruby with OpenSSL, libyaml and readline statically bundled, so
-# the Ruby stdlib extensions that historically broke (openssl, psych, readline)
-# need no system libraries at all. If no prebuilt binary exists for a version,
-# mise transparently falls back to compiling from source via ruby-build.
-#
-# The version tracked is "latest" (latest stable); mise resolves it at install
-# time. The tools/settings themselves live in roles/runtimes/files/mise.toml.
-runtimes_ruby_enabled: true
+# - Ruby: brew upgrades Ruby and its C libraries out from under your compiled
+#   gems, which is the classic source of "ffi/nokogiri/pg native extension"
+#   breakage. Combined with `ruby.compile = false` below, mise installs
+#   self-contained precompiled binaries (OpenSSL, libyaml, readline statically
+#   bundled) and transparently falls back to ruby-build if none exists.
+# - Flutter: installs the official SDK archive (bundling Dart) per version so
+#   projects can pin versions in mise.toml without mutating a single global SDK.
+#   NOTE: iOS builds also need full Xcode (App Store) and Android builds need
+#   Android Studio; neither is installed here — run `flutter doctor` to check.
+runtimes_mise_tools:
+  ruby:
+    - ruby@latest
+  flutter:
+    - flutter@latest
+
+# Per-language mise settings applied via `mise settings set` when that language
+# is enabled.
+runtimes_mise_settings:
+  ruby:
+    - key: ruby.compile
+      value: "false"
